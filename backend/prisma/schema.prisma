@@ -33,5 +33,5 @@ model User {
 
 model Role { id String @id @default(uuid()) code RoleCode @unique name String users UserRole[] }
 model UserRole { userId String roleId String user User @relation(fields: [userId], references: [id], onDelete: Cascade) role Role @relation(fields: [roleId], references: [id], onDelete: Cascade) @@id([userId, roleId]) }
-model Branch { id String @id @default(uuid()) organizationId String name String code String isActive Boolean @default(true) organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade) @@unique([organizationId, code]) }
+model Branch { id String @id @default(uuid()) organizationId String name String code String isDefault Boolean @default(false) isActive Boolean @default(true) organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade) @@unique([organizationId, code]) }
 model RefreshSession { id String @id @default(uuid()) userId String @unique tokenHash String expiresAt DateTime createdAt DateTime @default(now()) user User @relation(fields: [userId], references: [id], onDelete: Cascade) }
