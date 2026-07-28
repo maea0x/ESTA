@@ -1,0 +1,5 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+* { box-sizing: border-box; }
+body { margin: 0; color: #e7eefb; background: #08111f; font-family: Arial, sans-serif; }

@@ -1,0 +1,37 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+enum UserStatus { ACTIVE INVITED SUSPENDED }
+enum RoleCode { OWNER ADMIN MANAGER ACCOUNTANT SALES INVENTORY_VIEWER }
+
+model Organization {
+  id String @id @default(uuid())
+  name String
+  slug String @unique
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users User[]
+  branches Branch[]
+}
+
+model User {
+  id String @id @default(uuid())
+  organizationId String
+  email String @unique
+  firstName String
+  lastName String
+  passwordHash String
+  status UserStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  roles UserRole[]
+  sessions RefreshSession[]
+  @@index([organizationId])
+}
+
+model Role { id String @id @default(uuid()) code RoleCode @unique name String users UserRole[] }
+model UserRole { userId String roleId String user User @relation(fields: [userId], references: [id], onDelete: Cascade) role Role @relation(fields: [roleId], references: [id], onDelete: Cascade) @@id([userId, roleId]) }
+model Branch { id String @id @default(uuid()) organizationId String name String code String isActive Boolean @default(true) organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade) @@unique([organizationId, code]) }
+model RefreshSession { id String @id @default(uuid()) userId String @unique tokenHash String expiresAt DateTime createdAt DateTime @default(now()) user User @relation(fields: [userId], references: [id], onDelete: Cascade) }
