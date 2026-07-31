@@ -9,7 +9,12 @@ import { OllamaController } from './ollama.controller';
 import { OllamaService } from './ollama.service';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true })],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    AuthModule,
+    UsersModule,
+    OrganizationModule,
+  ],
   controllers: [HealthController, OllamaController],
   providers: [PrismaService, OllamaService],
 })

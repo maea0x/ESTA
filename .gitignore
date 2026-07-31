@@ -3,6 +3,7 @@ node_modules/
 dist/
 .env
 *.log
-backend/prisma/migrations/
 esta/
-esta/
+*.db
+*.db-journal
+backend/tsconfig.tsbuildinfo
