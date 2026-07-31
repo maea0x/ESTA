@@ -1,0 +1,13 @@
+{
+  "planHash": "b02e8dae57bb6d40f74c7aaed078c3ffc343cf2c517bf26a42f7c20f5a1c757a",
+  "phase": "baseline",
+  "recordedAtUtc": "2026-07-28T19:37:06.3902792Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "result": {
+    "setupSucceeded": false,
+    "setupDurationMs": 374,
+    "setupFailureOutput": "setup step 0 \u0027npm\u0027 failed (exit=, timedOut=False)\r\n\u003Cspawn error: An error occurred trying to start process \u0027npm\u0027 with working directory \u0027c:\\Users\\pc\\Desktop\\ESTA_MVP_VSCode\\backend\u0027. The system cannot find the file specified.\u003E\n",
+    "assertions": []
+  }
+}

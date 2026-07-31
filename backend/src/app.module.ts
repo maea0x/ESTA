@@ -5,6 +5,12 @@ import { HealthController } from './health.controller';
 import { PrismaService } from './prisma.service';
 import { UsersModule } from './users/users.module';
 import { OrganizationModule } from './organization/organization.module';
+import { OllamaController } from './ollama.controller';
+import { OllamaService } from './ollama.service';
 
-@Module({ imports: [ConfigModule.forRoot({ isGlobal: true }), AuthModule, UsersModule, OrganizationModule], controllers: [HealthController], providers: [PrismaService] })
+@Module({
+  imports: [ConfigModule.forRoot({ isGlobal: true })],
+  controllers: [HealthController, OllamaController],
+  providers: [PrismaService, OllamaService],
+})
 export class AppModule {}
