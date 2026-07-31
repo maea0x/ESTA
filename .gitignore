@@ -7,3 +7,4 @@ esta/
 *.db
 *.db-journal
 backend/tsconfig.tsbuildinfo
+frontend/tsconfig.tsbuildinfo

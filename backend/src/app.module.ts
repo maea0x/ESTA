@@ -5,6 +5,7 @@ import { HealthController } from './health.controller';
 import { PrismaService } from './prisma.service';
 import { UsersModule } from './users/users.module';
 import { OrganizationModule } from './organization/organization.module';
+import { CustomersModule } from './customers/customers.module';
 import { OllamaController } from './ollama.controller';
 import { OllamaService } from './ollama.service';
 
@@ -14,6 +15,7 @@ import { OllamaService } from './ollama.service';
     AuthModule,
     UsersModule,
     OrganizationModule,
+    CustomersModule,
   ],
   controllers: [HealthController, OllamaController],
   providers: [PrismaService, OllamaService],
