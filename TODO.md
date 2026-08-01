@@ -12,7 +12,6 @@
 
 ## Phase C — Verify & Ship
 - [x] Build frontend (type-check)
-- [ ] Verify backend still builds
-- [ ] Commit changes
-- [ ] Push branch `blackboxai/customer-management-crm` to origin
-
+- [x] Verify backend still builds
+- [x] Commit changes
+- [x] Push branch `blackboxai/customer-management-crm` to origin
