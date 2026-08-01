@@ -3,6 +3,8 @@ node_modules/
 dist/
 .env
 *.log
+*.quokka
+Untitled-1.*
 esta/
 *.db
 *.db-journal

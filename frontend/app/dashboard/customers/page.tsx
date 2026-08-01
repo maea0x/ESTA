@@ -17,12 +17,15 @@ type Customer = {
 
 type Pagination = { total: number; page: number; limit: number };
 
+type EditingCustomer = Customer | null;
+
 function useCustomers() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [pagination, setPagination] = useState<Pagination>({ total: 0, page: 1, limit: 10 });
   const [search, setSearch] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<EditingCustomer>(null);
 
   const load = useCallback(async (page = 1, searchTerm = search) => {
     setLoading(true);
@@ -46,6 +49,16 @@ function useCustomers() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const startEdit = (customer: Customer) => {
+    setMessage('');
+    setEditing(customer);
+  };
+
+  const cancelEdit = () => {
+    setMessage('');
+    setEditing(null);
+  };
+
   const create = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage('');
@@ -66,6 +79,27 @@ function useCustomers() {
     await load();
   };
 
+  const update = async (id: string, event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setMessage('');
+    const body = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const response = await fetch(`${api}/customers/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      setMessage(Array.isArray(data.message) ? data.message.join(', ') : data.message);
+      return;
+    }
+    event.currentTarget.reset();
+    setEditing(null);
+    setMessage('تم تحديث بيانات العميل بنجاح.');
+    await load();
+  };
+
   const remove = async (id: string) => {
     if (!confirm('هل أنت متأكد من حذف هذا العميل؟')) return;
     setMessage('');
@@ -75,15 +109,16 @@ function useCustomers() {
       setMessage(data.message ?? 'تعذر حذف العميل');
       return;
     }
+    if (editing?.id === id) setEditing(null);
     setMessage('تم حذف العميل بنجاح.');
     await load();
   };
 
-  return { customers, pagination, loading, message, search, setSearch, create, remove, load };
+  return { customers, pagination, loading, message, search, setSearch, create, update, remove, load, editing, startEdit, cancelEdit };
 }
 
 export default function CustomersPage() {
-  const { customers, pagination, loading, message, search, setSearch, create, remove, load } = useCustomers();
+  const { customers, pagination, loading, message, search, setSearch, create, update, remove, load, editing, startEdit, cancelEdit } = useCustomers();
 
   return (
     <main className="min-h-screen bg-[#08111f] p-6 text-slate-100">
@@ -93,7 +128,13 @@ export default function CustomersPage() {
         <p className="mt-2 text-slate-400">سجل مركزي لجميع عملاء مؤسستك مع عزل كامل للبيانات.</p>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.5fr]">
-          <CustomerForm create={create} message={message} />
+          <CustomerForm
+            create={create}
+            update={update}
+            editing={editing}
+            message={message}
+            onCancelEdit={cancelEdit}
+          />
 
           <section className="rounded-2xl border border-slate-800 bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 p-5">
@@ -112,7 +153,13 @@ export default function CustomersPage() {
             ) : (
               <div className="divide-y divide-slate-800">
                 {customers.map((customer) => (
-                  <CustomerListItem key={customer.id} customer={customer} onDelete={remove} />
+                  <CustomerListItem
+                    key={customer.id}
+                    customer={customer}
+                    onEdit={startEdit}
+                    onDelete={remove}
+                    editing={editing?.id === customer.id}
+                  />
                 ))}
                 {!customers.length && <p className="p-5 text-slate-400">لا يوجد عملاء بعد.</p>}
               </div>
@@ -144,35 +191,76 @@ export default function CustomersPage() {
   );
 }
 
-function CustomerForm({ create, message }: { create: (event: FormEvent<HTMLFormElement>) => Promise<void>; message: string }) {
+function CustomerForm({ create, update, editing, message, onCancelEdit }: {
+  create: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+  update: (id: string, event: FormEvent<HTMLFormElement>) => Promise<void>;
+  editing: EditingCustomer;
+  message: string;
+  onCancelEdit: () => void;
+}) {
+  const isEditing = editing !== null;
+  const [phone, setPhone] = useState(editing?.phone ?? '');
+
+  useEffect(() => {
+    setPhone(editing?.phone ?? '');
+  }, [editing]);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (isEditing && editing) {
+      return update(editing.id, event);
+    }
+    return create(event);
+  };
+
   return (
-    <form onSubmit={create} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5 h-fit">
-      <h2 className="font-bold">إضافة عميل</h2>
-      <div className="grid grid-cols-2 gap-3">
-        <Input name="firstName" label="الاسم الأول" required />
-        <Input name="lastName" label="اسم العائلة" required />
+    <form onSubmit={handleSubmit} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5 h-fit">
+      <div className="flex items-center justify-between">
+        <h2 className="font-bold">{isEditing ? 'تعديل عميل' : 'إضافة عميل'}</h2>
+        {isEditing && (
+          <button
+            type="button"
+            onClick={onCancelEdit}
+            className="rounded-lg border border-slate-600 px-3 py-1 text-xs text-slate-300 hover:bg-slate-800"
+          >
+            إلغاء
+          </button>
+        )}
       </div>
-      <Input name="email" label="البريد الإلكتروني" type="email" required />
-      <Input name="phone" label="رقم الهاتف" type="tel" />
-      <button className="w-full rounded-lg bg-cyan-300 p-2 font-bold text-slate-950">إضافة العميل</button>
+      <div className="grid grid-cols-2 gap-3">
+        <Input name="firstName" label="الاسم الأول" defaultValue={editing?.firstName} required />
+        <Input name="lastName" label="اسم العائلة" defaultValue={editing?.lastName} required />
+      </div>
+      <Input name="email" label="البريد الإلكتروني" type="email" defaultValue={editing?.email} required />
+      <Input name="phone" label="رقم الهاتف" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+      <button className="w-full rounded-lg bg-cyan-300 p-2 font-bold text-slate-950">
+        {isEditing ? 'حفظ التعديلات' : 'إضافة العميل'}
+      </button>
       {message && <p className="text-sm text-amber-300">{message}</p>}
     </form>
   );
 }
 
-function CustomerListItem({ customer, onDelete }: { customer: Customer; onDelete: (id: string) => void }) {
+function CustomerListItem({ customer, onEdit, onDelete, editing }: { customer: Customer; onEdit: (customer: Customer) => void; onDelete: (id: string) => void; editing: boolean }) {
   return (
-    <article className="flex flex-wrap items-center justify-between gap-2 p-4">
+    <article className={`flex flex-wrap items-center justify-between gap-2 p-4 ${editing ? 'bg-slate-800/60' : ''}`}>
       <div>
         <strong className="text-slate-100">{customer.firstName} {customer.lastName}</strong>
         <p className="mt-1 text-sm text-slate-400">{customer.email}{customer.phone ? ` · ${customer.phone}` : ''}</p>
       </div>
-      <button
-        onClick={() => onDelete(customer.id)}
-        className="rounded-lg border border-red-500/40 px-3 py-1 text-xs font-medium text-red-300 hover:bg-red-500/10"
-      >
-        حذف
-      </button>
+      <div className="flex gap-2">
+        <button
+          onClick={() => onEdit(customer)}
+          className="rounded-lg border border-cyan-300/40 px-3 py-1 text-xs font-medium text-cyan-300 hover:bg-cyan-300/10"
+        >
+          تعديل
+        </button>
+        <button
+          onClick={() => onDelete(customer.id)}
+          className="rounded-lg border border-red-500/40 px-3 py-1 text-xs font-medium text-red-300 hover:bg-red-500/10"
+        >
+          حذف
+        </button>
+      </div>
     </article>
   );
 }
