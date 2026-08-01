@@ -213,7 +213,7 @@ function CustomerForm({ create, update, editing, message, onCancelEdit }: {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5 h-fit">
+    <form key={editing?.id ?? 'new'} onSubmit={handleSubmit} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5 h-fit">
       <div className="flex items-center justify-between">
         <h2 className="font-bold">{isEditing ? 'تعديل عميل' : 'إضافة عميل'}</h2>
         {isEditing && (

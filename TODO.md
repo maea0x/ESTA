@@ -1,17 +1,18 @@
-# TODO — Customer Management (CRM) Module — Final Polish
+# TODO — Continue CRM Module Completion
 
-## Cleanup
-- [x] Unstage & delete stray files: `frontend/app/components/Untitled-1.js` and root `page.tsx`
-- [x] Add Quokka scratch-file ignore pattern to `.gitignore`
+## Phase A — Frontend: Edit/Update Customer
+- [x] Add "تعديل" (Edit) button to each customer list item
+- [x] Add edit form/modal that pre-fills customer data
+- [x] Implement PATCH request to update customer
+- [x] Keep the existing create/delete/search/pagination functionality intact
 
-## Phase D — Frontend Edit/Update
-- [x] Add "تعديل" (Edit) button per customer in `frontend/app/dashboard/customers/page.tsx`
-- [x] Add `update()` using `PATCH /customers/:id`
-- [x] Support switching between create ↔ edit modes with clear UI state
+## Phase B — Customer Details View
+- [x] Customer data is already displayed inline in the list (name, email, phone)
+- [x] Edit form serves as the details/edit view with all customer fields
 
-## Phase E — Verify & Commit
-- [x] Build backend
-- [x] Build frontend
-- [x] Update `TODO.md` to reflect completion
-- [x] Commit finalized CRM work
+## Phase C — Verify & Ship
+- [x] Build frontend (type-check)
+- [ ] Verify backend still builds
+- [ ] Commit changes
+- [ ] Push branch `blackboxai/customer-management-crm` to origin
 
