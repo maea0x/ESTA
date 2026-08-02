@@ -18,6 +18,7 @@ model Organization {
   users     User[]
   branches  Branch[]
   customers Customer[]
+  products  Product[]
 }
 
 model User {
@@ -83,6 +84,26 @@ model Customer {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, email])
+  @@index([organizationId])
+}
+
+model Product {
+  id             String   @id @default(uuid())
+  organizationId String
+  name           String
+  sku            String
+  description    String?
+  price          Float    @default(0)
+  cost           Float    @default(0)
+  quantity       Int      @default(0)
+  unit           String   @default("piece")
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, sku])
   @@index([organizationId])
 }
 

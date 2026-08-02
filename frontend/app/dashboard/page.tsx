@@ -28,6 +28,7 @@ export default function Dashboard() {
           </div>
           <Link href="/dashboard/users" className="inline-block rounded-lg bg-cyan-300 px-4 py-2 font-bold text-slate-950">إدارة المستخدمين</Link>
           <Link href="/dashboard/customers" className="inline-block rounded-lg border border-cyan-300 px-4 py-2 font-bold text-cyan-300">إدارة العملاء</Link>
+          <Link href="/dashboard/products" className="inline-block rounded-lg border border-cyan-300 px-4 py-2 font-bold text-cyan-300">إدارة المنتجات</Link>
           <Link href="/dashboard/branches" className="inline-block rounded-lg border border-cyan-300 px-4 py-2 font-bold text-cyan-300">إدارة الفروع</Link>
         </div>
       </section>
